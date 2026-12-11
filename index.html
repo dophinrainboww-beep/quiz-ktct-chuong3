@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 3 — Giá trị thặng dư trong nền kinh tế thị trường — Kinh tế chính trị Mác – Lênin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 3 — Giá trị thặng dư trong nền kinh tế thị trường</h1>
+    <p>100 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 100 câu, nộp bài mới chấm (tối đa 100 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/100</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/100</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Những yếu tố nào dưới đây không thuộc tư bản cố định?", "options": {"A": "Nguyên, nhiên vật liệu, điện nước dùng cho sản xuất", "B": "Các phương tiện vận tải", "C": "Máy móc, nhà xưởng", "D": "Các phương án trên đều đúng"}, "answer": "A"}, {"n": 2, "q": "Các nhân tố ảnh hưởng tới quy mô tích lũy tư bản:", "options": {"A": "Trình độ khai thác sức lao động; năng suất lao động xã hội; sử dụng hiệu quả máy móc; đại lượng tư bản ứng trước", "B": "Trình độ khai thác sức lao động; sử dụng hiệu quả máy móc; đại lượng tư bản ứng trước", "C": "Năng suất lao động xã hội; sử dụng hiệu quả máy móc; đại lượng tư bản ứng trước", "D": "Các phương án trên đều đúng"}, "answer": "A"}, {"n": 3, "q": "Ý nghĩa quan trọng nhất của việc nghiên cứu hàng hóa sức lao động:", "options": {"A": "Để khẳng định đó là hàng hóa đặc biệt", "B": "Tìm ra giải pháp tăng năng suất lao động", "C": "Tìm ra chìa khóa để giải quyết mâu thuẫn trong công thức chung của tư bản", "D": "Tất cả các phương án trên đều đúng"}, "answer": "C"}, {"n": 4, "q": "Sức lao động trở thành hàng hóa khi người lao động:", "options": {"A": "Được tự do về thân thể và không có đủ các tư liệu sản xuất cần thiết", "B": "Có quyền sở hữu năng lực lao động của mình", "C": "Có quyền bán sức lao động của mình cho người khác", "D": "Muốn lao động để có thu nhập"}, "answer": "A"}, {"n": 5, "q": "Giá trị sử dụng của hàng hóa sức lao động có tính đặc biệt là:", "options": {"A": "Giảm giá trị cùng với quá trình sử dụng", "B": "Giữ nguyên giá trị trong quá trình sử dụng", "C": "Tăng lượng giá trị trong quá trình sử dụng", "D": "Tất cả các phương án trên đều sai"}, "answer": "C"}, {"n": 6, "q": "Giá trị của hàng hóa sức lao động:", "options": {"A": "Giá trị tư liệu sinh họat đủ nuôi sống công nhân", "B": "Giá trị tư liệu sinh họat đủ nuôi sống gia đình công nhân", "C": "Do số lượng lao động xã hội cần thiết để sản xuất và tái sản xuất sức lao động quyết định", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 7, "q": "Khối lượng giá trị thặng dư cho ta biết:", "options": {"A": "Trình độ khai thác sức lao động làm thuê của chủ sở hữu tư liệu sản xuất", "B": "Quy mô giá trị thặng dư mà chủ sở hữu tư liệu sản xuất thu được", "C": "Tính chất khai thác sức lao động của chủ sở hữu tư liệu sản xuất đối với người công nhân", "D": "Phạm vi khai thác sức lao động của chủ sở hữu tư liệu sản xuất đối với người công nhân"}, "answer": "B"}, {"n": 8, "q": "Tỷ suất giá trị thặng dư cho ta biết:", "options": {"A": "Trình độ khai thác sức lao động làm thuê của chủ sở hữu tư liệu sản xuất", "B": "Quy mô giá trị thặng dư mà chủ sở hữu tư liệu sản xuất thu được", "C": "Tính chất khai thác sức lao động của chủ sở hữu tư liệu sản xuất đối với người công nhân", "D": "Phạm vi khai thác sức lao động của chủ sở hữu tư liệu sản xuất đối với người công nhân"}, "answer": "A"}, {"n": 9, "q": "Căn cứ nào để phân chia tư bản cố định và tư bản lưu động:", "options": {"A": "Tốc độ chu chuyển của tư bản", "B": "Vai trò của các bộ phận tư bản trong quá trình sản xuất giá trị thặng dư", "C": "Phương thức chuyển giá trị các bộ phận tư bản vào sản phẩm", "D": "Hao mòn hữu hình hoặc vô hình"}, "answer": "C"}, {"n": 10, "q": "33. Địa tô tư bản chủ nghĩa là phần giá trị thặng dư còn lại sau khi khấu trừ đi phần:", "options": {"A": "Chi phí sản xuất", "B": "Lợi nhuận siêu ngạch", "C": "Lợi nhuận độc quyền", "D": "Lợi nhuận bình quân"}, "answer": "D"}, {"n": 11, "q": "Nguyên nhân có địa tô chênh lệch II", "options": {"A": "Do độ màu mỡ tự nhiên của đất", "B": "Do vị trí thuận lợi của ruộng đất", "C": "Do đầu tư thêm tư bản mà có", "D": "Tất cả các đáp án trên đều đúng"}, "answer": "C"}, {"n": 12, "q": "Nguyên nhân có địa tô chênh lệch I:", "options": {"A": "Do độ màu mỡ tự nhiên của đất", "B": "Do vị trí thuận lợi của ruộng đất", "C": "Do đầu tư thêm tư bản mà có", "D": "Do độ màu mỡ tự nhiên của đất và do vị trí thuận lợi của ruộng đất"}, "answer": "D"}, {"n": 13, "q": "Trong các định nghĩa về tư bản sau đây, hãy chọn ra định nghĩa nào mà bạn cho là chính xác nhất:", "options": {"A": "Tư bản là giá trị mang lại giá trị thặng dư", "B": "Tư bản là giá trị mang lại giá trị thặng dư bằng cách bóc lột lao động làm thuê", "C": "Tư bản là tư liệu sản xuất", "D": "Tư bản là tiền"}, "answer": "B"}, {"n": 14, "q": "Tư bản là:", "options": {"A": "Sức lao động", "B": "Tiền tệ", "C": "Giá trị sử dụng", "D": "Giá trị đem lại giá trị thặng dư bằng cách bóc lột lao động làm thuê"}, "answer": "D"}, {"n": 15, "q": "31. Một số hệ quả của tích lũy tư bản:", "options": {"A": "Tăng tích tụ và tập trung tư bản; tăng chênh lệch giữa thu nhập của nhà tư bản với thu nhập của người lao động làm thuê cả tuyệt đối lẫn tương đối", "B": "Tăng cấu tạo hữu cơ của tư bản; Tăng tích tụ và tập trung tư bản; Tăng chênh lệch giữa thu nhập của nhà tư bản với thu nhập của người lao động làm thêm cả tuyệt đối lẫn tương đối", "C": "Tăng cấu tạo hữu cơ của tư bản; Tăng chênh lệch giữa thu nhập của nhà tư bản với thu nhập của người lao động làm thêm cả tuyệt đối lẫn tương đối", "D": "Các phương án trên đều đúng"}, "answer": "B"}, {"n": 16, "q": "Các nhân tố nào ảnh hưởng đến tỷ suất lợi nhuận:", "options": {"A": "Cấu tạo hữu cơ của tư bản; Tốc độ chu chuyển của tư bản; Tiết kiệm tư bản bất biến", "B": "Tỷ suất giá trị thặng dư; Cấu tạo hữu cơ của tư bản", "C": "Tỷ suất giá trị thặng dư; Cấu tạo hữu cơ của tư bản; Tốc độ chu chuyển của tư bản; Tiết kiệm tư bản bất biến", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 17, "q": "Nhân tố nào dưới đây ảnh hưởng thuận chiều đến tỷ suất lợi nhuận?", "options": {"A": "Cấu tạo hữu cơ của tư bản", "B": "Tốc độ chu chuyển của tư bản", "C": "Tiết kiệm tư bản khả biến", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 18, "q": "Nhân tố nào dưới đây có ảnh hưởng ngược chiều tới tỷ suất lợi nhuận?", "options": {"A": "Tỷ suất giá trị thặng dư", "B": "Tốc độc chu chuyển của tư bản", "C": "Cấu tạo hữu cơ của tư bản", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 19, "q": "Tỷ suất lợi nhuận phản ánh:", "options": {"A": "Trình độ khai thác của nhà tư bản", "B": "Quy mô khai thác của nhà tư bản", "C": "Mức doanh lợi của đầu tư tư bản", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 20, "q": "Trong các yếu tố dưới đây, yếu tố nào không thuộc tư bản bất biến?", "options": {"A": "Điện, nước, nguyên vật liệu", "B": "Kết cấu hạ tầng sản xuất", "C": "Máy móc, thiết bị, nhà xưởng", "D": "Tiền lương, tiền thưởng"}, "answer": "D"}, {"n": 21, "q": "Tư bản khả biến là:", "options": {"A": "Bộ phận tư bản không tham gia toàn bộ vào quá trình sản xuất", "B": "Biến đổi về số lượng trong quá trình sản xuất", "C": "Chuyển giá trị một lần vào sản phẩm", "D": "Không có sự thay đổi về số lượng"}, "answer": "B"}, {"n": 22, "q": "Tư bản bất biến là bộ phận tư bản mà:", "options": {"A": "Giá trị không biến đổi trong quá trình sản xuất", "B": "Giá trị biến đổi trong quá trình sản xuất", "C": "Giá trị tăng thêm trong sản phẩm", "D": "Tất cả đều sai"}, "answer": "A"}, {"n": 23, "q": "Vai trò của tư bản bất biến là:", "options": {"A": "Tạo ra giá trị thặng dư", "B": "Điều kiện để diễn ra quá trình tạo ra giá trị thặng dư", "C": "Tạo ra giá trị sử dụng", "D": "Tất cả đều sai"}, "answer": "B"}, {"n": 24, "q": "Phân chia tư bản thành tư bản bất biến và tư bản khả biến cho ta biết:", "options": {"A": "Thời gian chu chuyển của từng loại tư bản", "B": "Thu hồi giá trị của từng bộ phận tư bản", "C": "Vai trò của từng bộ phận tư bản trong việc sáng tạo ra giá trị thặng dư", "D": "Các đáp án đều đúng"}, "answer": "C"}, {"n": 25, "q": "Thời gian một ngày lao động của người lao động được phân chia thành:", "options": {"A": "2 phần", "B": "3 phần", "C": "4 phần", "D": "5 phần"}, "answer": "A"}, {"n": 26, "q": "Giá trị thặng dư là:", "options": {"A": "Bộ phận máy móc, thiết bị", "B": "Phần nhiên liệu tham gia vào sản xuất", "C": "Phần nguyên liệu tham gia vào sản xuất tạo ra", "D": "Bộ phận giá trị mới dôi ra ngoài giá trị sức lao động do công nhân tạo ra cho nhà tư bản"}, "answer": "D"}, {"n": 27, "q": "Hình thức nào không phải là biểu hiện của giá trị thặng dư:", "options": {"A": "Lợi nhuận", "B": "Lợi tức", "C": "Tiền lương", "D": "Địa tô"}, "answer": "C"}, {"n": 28, "q": "Sản xuất giá trị thặng dư tuyệt đối là phương pháp:", "options": {"A": "Tăng năng suất lao động xã hội", "B": "Tăng năng suất lao động cá biệt", "C": "Kéo dài ngày lao động", "D": "Tăng tư liệu sản xuất"}, "answer": "C"}, {"n": 29, "q": "Sản xuất giá trị thặng dư tương đối là phương pháp:", "options": {"A": "Tăng thời gian lao động", "B": "Tăng cường độ lao động", "C": "Rút ngắn thời gian lao động tất yếu", "D": "Tăng lượng tư bản đầu tư"}, "answer": "C"}, {"n": 30, "q": "Trong 2 bộ phận là tư bản cố định và tư bản lưu động thì bộ phận tư bản nào chu chuyển nhanh hơn:", "options": {"A": "Tư bản cố định", "B": "Tư bản lưu động", "C": "Tư bản cố định chu chuyển bằng tư bản lưu động", "D": "Các phương án trên đều đúng"}, "answer": "B"}, {"n": 31, "q": "Giá trị thặng dư siêu ngạch có được:", "options": {"A": "Do tăng năng suất lao động xã hội", "B": "Do tăng năng suất lao động cá biệt", "C": "Do tăng năng suất lao động ngành", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 32, "q": "Khi hàng hóa bán đúng giá trị thì:", "options": {"A": "p=m", "B": "p<m", "C": "p>m", "D": "p=0"}, "answer": "A"}, {"n": 33, "q": "Xác định công thức chung của tư bản là:", "options": {"A": "Tiền - Tiền - Hàng (T-T-H)", "B": "Hàng - Tiền - Hàng (H-T-H)", "C": "Tiền - Hàng - Tiền (T-H-T')", "D": "Hàng - Hàng - Tiền (H-H-T)"}, "answer": "C"}, {"n": 34, "q": "Lợi tức là một phần của:", "options": {"A": "Lợi nhuận", "B": "Lợi nhuận siêu ngạch", "C": "Lợi nhuận bình quân", "D": "Lợi nhuận ngân hàng"}, "answer": "C"}, {"n": 35, "q": "Trong những luận điểm sau, luận điểm nào đúng:", "options": {"A": "Mâu thuẫn của công thức chung của tư bản là sự chuyển hóa của tiền thành tư bản diễn ra ngoài phạm vi lưu thông", "B": "Mâu thuẫn của công thức chung của tư bản là sự chuyển hóa của tiền thành tư bản vừa diễn ra trong phạm vi lưu thông mà đồng thời lại khôn phải trong phạm vi lưu thông", "C": "Mâu thuẫn của công thức chung của tư bản là sự chuyển hóa của tiền thành tư bản diễn ra trong phạm vi lưu thông", "D": "Mâu thuẫn của công thức chung của tư bản là sự chuyển hóa của tiền thành tư bản diễn ra trong phạm vi sản xuất"}, "answer": "B"}, {"n": 36, "q": "Khi nghiên cứu phương thức sản xuất tư bản chủ nghĩa, C.Mác bắt đầu từ:", "options": {"A": "Sản xuất của cải vật chất", "B": "Lưu thông hàng hóa", "C": "Sản xuất giá trị thặng dư", "D": "Sản xuất hàng hóa giản đơn và hàng hóa"}, "answer": "D"}, {"n": 37, "q": "Nguồn gốc trực tiếp của tích lũy tư bản là:", "options": {"A": "Tiền tiết kiệm trong dân cư", "B": "Giá trị thặng dư", "C": "Tư bản có sẵn trong xã hội", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 38, "q": "Tuần hoàn của tư bản gồm các giai đoạn nào?", "options": {"A": "Sản xuất - Lưu thông - Lưu thông", "B": "Lưu thông - Sản xuất - Lưu thông", "C": "Sản xuất - Sản xuất - Lưu thông", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 39, "q": "Nguồn gốc trực tiếp của tập trung tư bản là:", "options": {"A": "Giá trị thặng dư", "B": "Tiền tiết kiệm trong dân cư", "C": "Tư bản có sẵn trong xã hội", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 40, "q": "Hao mòn vô hình của tư bản cố định là:", "options": {"A": "Hao mòn do sử dụng và tác động của tự nhiên", "B": "Hao mòn về giá trị sử dụng và giá trị", "C": "Sự mất giá thuần túy do việc tăng lên của năng suất lao động và những tư liệu lao động mới có năng suất cao hơn", "D": "Tất cả đều sai"}, "answer": "C"}, {"n": 41, "q": "Hao mòn hữu hình của tư bản cố định là:", "options": {"A": "Hao mòn do sử dụng", "B": "Hao mòn do tác động của tự nhiên", "C": "Hao mòn về giá trị và giá trị sử dụng", "D": "Các phương án trên đều đúng"}, "answer": "C"}, {"n": 42, "q": "Đặc điểm của tư bản cho vay trong Chủ nghĩa tư bản:", "options": {"A": "Quyền sử dụng tác khỏi quyền sở hữu; Là hình thái tư bản phiến diện nhất nhưng được sùng bái nhất", "B": "Quyền sử dụng tác khỏi quyền sở hữu; Là hàng hóa đặc biệt; Là hình thái tư bản phiến diện nhất nhưng được sùng bái nhất", "C": "Là hàng hóa đặc biệt; Là hình thái tư bản phiến diện nhất nhưng được sùng bái nhất", "D": "Tất cả đều sai"}, "answer": "B"}, {"n": 43, "q": "Xét trên phạm vi xã hội thì lưu thông (mua, bán thông thường):", "options": {"A": "Tạo ra giá trị tăng thêm", "B": "Không tạo ra giá trị tăng thêm", "C": "Tạo ra giá cả hàng hóa", "D": "Tất cả đều đúng"}, "answer": "B"}, {"n": 44, "q": "Học thuyết kinh tế nào của C.Mác được coi là hòn đá tảng?", "options": {"A": "Học thuyết giá trị lao động", "B": "Học thuyết giá trị thặng dư", "C": "Học thuyết tích lũy tư sản", "D": "Học thuyết tái sản xuất tư bản chủ nghĩa"}, "answer": "B"}, {"n": 45, "q": "Lợi nhuận là:", "options": {"A": "Số tiền của nhà tư bản", "B": "Tiền công kinh doanh của nhà tư bản", "C": "Chênh lệch giữa giá trị hàng hóa và chi phí sản xuất", "D": "Do năng lực của nhà tư bản"}, "answer": "C"}, {"n": 46, "q": "Tư bản thương nghiệp là:", "options": {"A": "Bộ phận chuyên môn hóa trong lĩnh vực sản xuất", "B": "Bộ phận chuyên môn hóa trong việc lưu thông hàng hóa", "C": "Bộ phận chuyên môn hóa trong lĩnh vực nông nghiệp", "D": "Tất cả đều sai"}, "answer": "B"}, {"n": 47, "q": "Dưới chủ nghĩa tư bản, giá cả chung của nông phẩm được xác định theo giá cả cá biệt của nông phẩm ở loại đất nào?", "options": {"A": "Đất tốt", "B": "Đất trung bình", "C": "Đất xấu", "D": "Tất cả đều đúng"}, "answer": "C"}, {"n": 48, "q": "Chủ nghĩa tư bản ra đời khi:", "options": {"A": "Sản xuất hàng hoá đã phát triển cao", "B": "Phân công lao động đã phát triển cao", "C": "Trong xã hội xuất hiện giai cấp bóc lột và bị bóc lột", "D": "Tư liệu sản xuất tập trung vào một số ít người còn đa số người bị mất hết tư liệu sản xuất"}, "answer": "D"}, {"n": 49, "q": "Sự phát triển đại công nghiệp cơ khí ở Anh bắt đầu từ:", "options": {"A": "Các ngành công nghiệp nặng", "B": "Các ngành công nghiệp chế tạo máy", "C": "Các ngành công nghiệp nhẹ", "D": "Các ngành sản xuất máy động lực"}, "answer": "C"}, {"n": 50, "q": "Giá trị của hàng hoá sức lao động phụ thuộc vào yếu tố nào?", "options": {"A": "Năng suất lao động xã hội, nhất là trong những ngành sản xuất tư liệu sinh hoạt", "B": "Năng suất lao động nhất là trong ngành sản xuất tư liệu sản xuất", "C": "Năng suất lao động của ngành hay của xí nghiệp mà người có sức lao động tham gia lao động", "D": "Phong tục, tập quán và mức sống của vùng hay của nước sử dụng sức lao động"}, "answer": "A"}, {"n": 51, "q": "Tư bản là gì?", "options": {"A": "Là tiền và máy móc thiết bị", "B": "Là tiền có khả năng đẻ ra tiền", "C": "Là giá trị mang lại giá trị thặng dư", "D": "Là công cụ sản xuất và nguyên liệu A."}, "answer": "C"}, {"n": 52, "q": "Tiền công dưới chủ nghĩa tư bản là…", "options": {"A": "Giá trị lao động", "B": "Giá cả sức lao động", "C": "Sự trả công lao động", "D": "Giá trị sức lao động"}, "answer": "B"}, {"n": 53, "q": "Nguyên nhân nào dẫn đến sự bình quân hoá lợi nhuận?", "options": {"A": "Cạnh tranh giữa các nước", "B": "Cạnh tranh trong nội bộ ngành", "C": "Cạnh tranh giữa các ngành", "D": "Cạnh tranh giữa các khu vực"}, "answer": "C"}, {"n": 54, "q": "Vai trò của máy móc trong quá trình sản xuất…", "options": {"A": "Nguồn gốc chủ yếu tạo ra giá trị thặng dư", "B": "Tiền đề vật chất cho việc tạo ra giá trị thặng dư", "C": "Máy móc cùng với sức lao động đều tạo ra giá trị thặng dư", "D": "Máy móc là yếu tố quyết định"}, "answer": "B"}, {"n": 55, "q": "Bản chất của tư bản là gì?", "options": {"A": "Tiền", "B": "Tư liệu sản xuất", "C": "Quan hệ sản xuất xã hội", "D": "Tư liệu lao động"}, "answer": "C"}, {"n": 56, "q": "Sức lao động là hàng hoá đặc biệt, bởi vì…", "options": {"A": "Sức lao động là yếu tố quan trọng nhất của mọi nền sản xuất xã hội", "B": "Sức lao động được mua bán trên thị trường đặc biệt", "C": "Khi sử dụng nó thì tạo ra được một lượng giá trị lớn hơn giá trị bản thân nó", "D": "Sức lao động là yếu tố quan trọng nhất của phương thức sản xuất tư bản chủ nghĩa"}, "answer": "C"}, {"n": 57, "q": "Cấu tạo hữu cơ của tư bản là gì?", "options": {"A": "Cấu tạo kĩ thuật", "B": "Cấu tạo giá trị", "C": "Cấu tạo giá trị khi phản ánh sự biến đổi của cấu tạo kĩ thuật của tư bản", "D": "Sự phân chia các yếu tố cấu thành tư bản"}, "answer": "C"}, {"n": 58, "q": "Yếu tố làm tăng nhanh quy mô của tư bản xã hội là…", "options": {"A": "tập trung tư bản", "B": "tích tụ tư bản", "C": "Giá trị thặng dư", "D": "tỉ suất giá trị thặng dư"}, "answer": "B"}, {"n": 59, "q": "Phương pháp sản xuất giá trị thặng dư tuyệt đối được áp dụng phổ biến trong giai đoạn…", "options": {"A": "Trước khi chủ nghĩa tư bản ra đời", "B": "Trong giai đoạn đầu của chủ nghĩa tư bản", "C": "Khi chủ nghĩa tư bản đã phát triển đến giai đoạn đại công nghiệp cơ khí", "D": "Cả A, B, C"}, "answer": "B"}, {"n": 60, "q": "Tốc độ chu chuyển của tư bản tăng lên thì tỉ suất lợi nhuận sẽ…", "options": {"A": "tăng lên", "B": "giảm xuống", "C": "không đổi", "D": "tuỳ điều kiện cụ thể"}, "answer": "A"}, {"n": 61, "q": "Sự phân chia tư bản thành tư bản bất biến và tư bản kh ả bi ến đ ể làm rõ…", "options": {"A": "nguồn gốc của giá trị sức lao động", "B": "vai trò của lao động quá khứ và lao động sống trong việc tạo ra giá trị sử dụng", "C": "nguồn gốc của giá trị thặng dư", "D": "Cả A, B, C"}, "answer": "C"}, {"n": 62, "q": "Nguyên nhân hình thành tỉ suất lợi nhuận bình quân là?", "options": {"A": "Cạnh tranh", "B": "Chạy theo giá trị thặng dư", "C": "Cạnh tranh giữa các ngành", "D": "Cạnh tranh trong nội bộ ngành"}, "answer": "C"}, {"n": 63, "q": "Thời gian lao động tất yếu là thời gian mà người công nhân tạo ra…", "options": {"A": "lượng giá trị mới lớn hơn giá trị bản thân", "B": "lượng giá trị ngang với giá trị sức lao động của người công nhân", "C": "lượng giá trị sử dụng mới", "D": "lượng giá trị thặng dư"}, "answer": "B"}, {"n": 64, "q": "Lợi nhuận có nguồn gốc từ…", "options": {"A": "Lao động phức tạp", "B": "Lao động quá khứ", "C": "Lao động không được trả công", "D": "Lao động cụ thể"}, "answer": "C"}, {"n": 65, "q": "Địa tô chênh lệch I là gì?", "options": {"A": "Lợi nhuận siêu ngạch do sản xuất trên những ruộng đất có vị trí thuận lợi tạo ra", "B": "Lợi nhuận siêu ngạch do sản xuất trên những ruộng đất tốt tạo ra", "C": "Lợi nhuận siêu ngạch do sản xuất trên ruộng đất tốt và độ màu mỡ cao, điều kiện tự nhiên thuận lợi tạo ra", "D": "Lợi nhuận siêu ngạch do đầu tư thêm tư bản để thâm canh tạo ra"}, "answer": "C"}, {"n": 66, "q": "Dựa vào căn cứ nào để phân chia tư bản thành tư bản cố định và tư bản lưu động?", "options": {"A": "Xác định nguồn gốc của giá trị thặng dư", "B": "Phương thức chu chuyển giá trị của tư bản sản xuất vào giá trị sản phẩm", "C": "Phương thức khấu hao tư bản cố định trong quá trình sản xuất", "D": "Tốc độ chu chuyển của tư bản"}, "answer": "B"}, {"n": 67, "q": "Nền kinh tế tri thức được xem là…", "options": {"A": "một phương thức sản xuất mới", "B": "một hình thái kinh tế xã hội mới", "C": "một giai đoạn mới của chủ nghĩa tư bản hiện", "D": "một nấc thang phát triển của lực lượng sản đại xuất"}, "answer": "D"}, {"n": 68, "q": "Cạnh tranh trong nội bộ ngành dựa trên…", "options": {"A": "Trình độ kỹ thuật, tay nghề của công", "B": "Trang thiết bị kỹ thuật công nghệ nhân", "C": "Khả năng tổ chức quản lý", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 69, "q": "Tư bản thương nghiệp dưới chủ nghĩa tư bản ra đời từ…", "options": {"A": "Tư bản cho vay", "B": "Tư bản hàng hóa", "C": "Tư bản lưu động", "D": "Tư bản công nghiệp"}, "answer": "D"}, {"n": 70, "q": "Tích tụ tư bản phản ánh mối quan hệ trực tiếp giữa…", "options": {"A": "Tư sản và nông dân", "B": "Tư sản và công nhân", "C": "Tư sản và tư sản", "D": "Công nhân và nông dân"}, "answer": "B"}, {"n": 71, "q": "Động cơ trực tiếp thúc đẩy tích lũy tư bản là…", "options": {"A": "Quy luật giá trị", "B": "Quy luật giá trị thặng dư", "C": "Quy luật cạnh tranh", "D": "Quy luật cung - cầu"}, "answer": "B"}, {"n": 72, "q": "Ý nào dưới đây KHÔNG đúng về tích luỹ tư bản?", "options": {"A": "Tích luỹ tư bản là biến một phần giá trị thặng dư thành tư bản", "B": "Nguồn gốc của tích luỹ tư bản là giá trị thặng dư", "C": "Động cơ của tích luỹ tư bản là giá trị thặng dư", "D": "Tích luỹ tư bản là sự tiết kiệm tư bản"}, "answer": "D"}, {"n": 73, "q": "Giá trị sử dụng của hàng hóa sức lao động có tính chất đặc biệt, vì khi sử dụng nó có thể tạo ra:", "options": {"A": "Giá trị mới lớn hơn giá trị bản thân nó", "B": "Giá trị sử dụng lớn hơn bản thân nó", "C": "Giá trị trao đổi lớn hơn bản thân nó", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 74, "q": "Tư bản bất biến là bộ phận tư bản dùng để mua:", "options": {"A": "Tư liệu sản xuất", "B": "Tư liệu sinh hoạt", "C": "Lực lượng lao động", "D": "Quan hệ sản xuất"}, "answer": "A"}, {"n": 75, "q": "Khối lượng giá trị thặng dư là tích số giữa:", "options": {"A": "Giá trị thặng dư và tổng tư bản bất biến đã được sử dụng", "B": "Giá trị thặng dư và tổng chi phí sản xuất tư bản chủ nghĩa", "C": "Tỷ suất giá trị thặng dư và tổng tư bản khả biến đã được sử dụng", "D": "Giá trị thặng dư và tổng tư bản cố định đã được sử dụng"}, "answer": "C"}, {"n": 76, "q": "Trong điều kiện ngày lao động không đổi, phương pháp sản xuất giá trị thặng dư tương đối được thực hiện trên cơ sở rút ngắn:", "options": {"A": "Thời gian lao động tất yếu", "B": "Thời gian lao động thặng dư", "C": "Thời gian lao động cụ thể", "D": "Thời gian lao động trừu tượng"}, "answer": "A"}, {"n": 77, "q": "Sản xuất giá trị thặng dư là quy luật kinh tế tuyệt đối của phương thức sản xuất:", "options": {"A": "Chiếm hữu nô lệ", "B": "Phong kiến", "C": "Tư bản chủ nghĩa", "D": "Cộng sản chủ nghĩa"}, "answer": "C"}, {"n": 78, "q": "Sản xuất giá trị thặng dư trong điều kiện hiện nay có đặc điểm khối lượng giá trị thặng dư được tạo ra chủ yếu nhờ:", "options": {"A": "Tăng cường độ lao động", "B": "Tăng năng suất lao động", "C": "Giảm cường độ lao động", "D": "Giảm năng suất lao động"}, "answer": "B"}, {"n": 79, "q": "Tiền công tính theo sản phẩm phụ thuộc vào:", "options": {"A": "Thời gian làm việc trong ngày", "B": "Số lượng sản phẩm do công nhân sản xuất ra", "C": "Quan hệ cung cầu về hàng hoá sức lao", "D": "Cả A, B, C động"}, "answer": "B"}, {"n": 80, "q": "Trong điều kiện khối lượng giá trị thặng dư không đổi, quy mô tích lũy tư bản phụ thuộc vào tỷ lệ phân chia khối lượng giá trị thặng dư cho:", "options": {"A": "Tích lũy và tiêu dùng", "B": "Sản xuất và lưu thông", "C": "Phân phối và tiêu dùng", "D": "Cả A, B, C đều sai"}, "answer": "A"}, {"n": 81, "q": "Tập trung tư bản là sự tăng thêm quy mô của tư bản cá biệt bằng cách:", "options": {"A": "Chia tách các tư bản sẵn có trong xã hội", "B": "Cạnh tranh giữa các nhà tư bản", "C": "Hợp nhất các tư bản cá biệt sẵn có trong xã hội thành một tư bản cá biệt lớn hơn", "D": "Cả A, B, C"}, "answer": "C"}, {"n": 82, "q": "“Cấu tạo kỹ thuật của tư bản là tỷ lệ giữa số lượng ... và số lượng ... trong quá trình sản xuất”:", "options": {"A": "Tư liệu sản xuất/sức lao động sử dụng những tư liệu sản xuất đó", "B": "Sức lao động/tư liệu sinh hoạt được sử dụng", "C": "Giá trị tư bản bất biến/giá trị tư bản khả biến", "D": "Giá trị tư bản khả biến/giá trị tư bản bất biến"}, "answer": "A"}, {"n": 83, "q": "Cấu tạo giá trị của tư bản là tỷ lệ phân chia tư bản thành:", "options": {"A": "Tư bản bất biến và tư bản khả biến", "B": "Tư bản bất biến và giá trị thặng dư", "C": "Tư bản bất biến và lợi nhuận", "D": "Tư bản bất biến và chi phí sản xuất tư bản chủ nghĩa"}, "answer": "A"}, {"n": 84, "q": "Kết thúc giai đoạn một của tuần hoàn tư bản, tư bản tiền tệ chuyển thành:", "options": {"A": "Tư bản tiền tệ có kèm theo giá trị thặng", "B": "Tư bản sản xuất dư", "C": "Tư bản hàng hóa", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 85, "q": "Trong quá trình chu chuyển tư bản, thời gian sản xuất gồm:", "options": {"A": "Thời gian lao động", "B": "Thời gian gián đoạn lao động", "C": "Thời gian dự trữ sản xuất", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 86, "q": "Tốc độ chu chuyển tư bản và thời gian của một vòng chu chuyển tư bản có quan hệ:", "options": {"A": "Tỷ lệ thuận", "B": "Tỷ lệ nghịch", "C": "Không có quan hệ", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 87, "q": "Có mấy phương pháp sản xuất giá trị thặng dư trong chủ nghĩa tư bản?", "options": {"A": "01 Phương pháp và 1 hình thức biến tướng", "B": "02 Phương pháp và 1 hình thức biến tướng", "C": "03 Phương pháp và 1 hình thức biến tướng", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 88, "q": "Về mặt lượng, khi bán hàng hóa cao hơn giá trị của nó, lợi nhuận (p) và giá trị thặng dư (m) sẽ:", "options": {"A": "P = m", "B": "P > m", "C": "P < m", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 89, "q": "Kết quả của cạnh tranh khác ngành là hình thành:", "options": {"A": "Tỷ suất lợi nhuận", "B": "Tỷ suất giá trị thặng dư", "C": "Tỷ suất lợi nhuận bình quân", "D": "Cả A, B, C đều sai"}, "answer": "C"}, {"n": 90, "q": "Tư bản thương nghiệp là một bộ phận của:", "options": {"A": "Tư bản cho vay", "B": "Tư bản giả", "C": "Tư bản tài chính", "D": "Tư bản công nghiệp"}, "answer": "D"}, {"n": 91, "q": "Tư bản cho vay là:", "options": {"A": "Tư bản tiền tệ tạm thời nhàn rỗi", "B": "Tư bản công nghiệp", "C": "Tư bản thương nghiệp", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 92, "q": "Lợi tức cho vay có nguồn gốc từ:", "options": {"A": "Giá trị thặng dư", "B": "Chi phí sản xuất", "C": "Tư bản ứng trước", "D": "Cả A, B, C"}, "answer": "A"}, {"n": 93, "q": "Chọn phương án đúng nhất: Đặc điểm của tư bản giả là:", "options": {"A": "Có thể mang lại thu nhập cho người sở hữu nó", "B": "Có thể mua bán được", "C": "Không có giá trị", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 94, "q": "Dưới chủ nghĩa tư bản, trong nông nghiệp, giá cả sản xuất chung được quy định trên ruộng đất có điều kiện sản xuất:", "options": {"A": "Tốt", "B": "Trung bình", "C": "Xấu nhất", "D": "Cả A, B, C"}, "answer": "C"}, {"n": 95, "q": "Dưới chủ nghĩa tư bản, chế độ độc quyền kinh doanh ruộng đất trong nông nghiệp sinh ra:", "options": {"A": "Địa tô tuyệt đối", "B": "Địa tô chênh lệch", "C": "Địa tô xây dựng", "D": "Cả A, B, C"}, "answer": "B"}, {"n": 96, "q": "Chọn đáp án đúng nhất: Tuần hoàn tư bản thực hiện chức năng nào?", "options": {"A": "Chuyển tư bản tiền tệ thành tư bản sản xuất", "B": "Chuyển tư bản sản xuất thành tư bản hàng hóa", "C": "Chuyển tư bản hàng hóa thành tư bản tiền tệ", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 97, "q": "Giá trị những tư liệu sản xuất nhờ lao động cụ thể của công nhân mà được bảo toàn và di chuyển vào sản phẩm mới gọi là:", "options": {"A": "Giá trị mới", "B": "Giá trị cũ", "C": "Giá trị thặng dư", "D": "Cả A, B, C"}, "answer": "B"}, {"n": 98, "q": "“Bộ phận tư bản sản xuất tồn tại dưới dạng nguyên liệu, nhiên liệu, sức lao động ... giá trị của nó được hoàn lại toàn bộ sau mỗi quá trình sản xuất” là:", "options": {"A": "Tư bản cố định", "B": "Tư bản lưu động", "C": "Tư bản bất biến", "D": "Tư bản khả biến"}, "answer": "B"}, {"n": 99, "q": "Trong điều kiện giá cả bằng giá trị và tư bản cố đ ịnh kh ấu hao h ết trong một năm, tỷ số tính theo phần trăm giữa giá trị thặng dư và toàn bộ tư bản ứng trước là:", "options": {"A": "Tỷ suất giá trị thặng dư", "B": "Tỷ suất lợi nhuận", "C": "Tỷ suất lợi nhuận bình quân", "D": "Cả A, B, C đều sai"}, "answer": "B"}, {"n": 100, "q": "Về mặt lượng, địa tô phong kiến bao gồm:", "options": {"A": "Một phần sản phẩm thặng dư", "B": "Toàn bộ sản phẩm thặng dư", "C": "Một phần sản phẩm thặng dư và một phần sản phẩm cần thiết", "D": "Cả A, B, C"}, "answer": "C"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 100 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="ktct";var QUIZ="ktct-chuong3";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name){
+  var o=document.getElementById("qg-overlay");if(o)o.remove();
+  var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+  document.body.appendChild(w);
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+</body>
+</html>
